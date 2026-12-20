@@ -2,9 +2,31 @@
 
 **把喜欢的图片铺进《星布谷地》。** 导入图片，填入可用的格数，勾选已经解锁的路面和印花。谷地绘铺会生成分层图纸，告诉你每格铺什么、印花朝哪边，以及每种材料一共要用多少格。
 
-**[下载 Windows x64 版](https://github.com/yaugustin868/PetitPixel/releases/download/v1.0.0/PetitPixel-v1.0.0-windows-x64.zip)**　·　[查看最新版](https://github.com/yaugustin868/PetitPixel/releases/latest)　·　[示例图纸](#照着试铺)　·　[反馈问题](https://github.com/yaugustin868/PetitPixel/issues)
+**[下载 Windows x64 版](https://github.com/yaugustin868/PetitPixel/releases/download/v1.0.0/PetitPixel-v1.0.0-windows-x64.zip)**　·　[查看最新版](https://github.com/yaugustin868/PetitPixel/releases/latest)　·　[示例图纸](#图纸怎么看)　·　[反馈问题](https://github.com/yaugustin868/PetitPixel/issues)
 
 Windows 10 / 11 · 本地处理 · 无需账号 · 非官方玩家工具
+
+## 头像试铺 · 64 × 65
+
+| 原图 | 丰富配色 · 雪地材质预览 |
+| :---: | :---: |
+| [![红白头像原图，保留原图署名](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/input.png)](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/input.png) | [![丰富配色生成的 64 列、65 行雪地材质预览](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/snow.png)](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/material.png) |
+
+[放大雪地材质图](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/material.png)　·　[对照草坪效果](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/grass.png)
+
+这张头像用 **丰富配色** 生成，宽 **64** 格、高 **65** 格。选用「搭配印花」，开启自动旋转，抑制杂纹 85%，合并相近色 0%，模拟缝宽 14%。两种地表使用同一份摆放方案。原图保留 ©miHoYo 标识，预览为软件模拟。
+
+### 图纸怎么看
+
+下图截取了眼睛附近的组合图，覆盖第 23–34 行、第 25–47 列。格子里的大号数字对应图例中的材料组合，下方小字是印花顺时针角度。
+
+[![眼部组合图局部，含行列坐标、材料编号和印花角度](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/detail.png)](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/combined.png)
+
+例如第 **25 行、第 38 列** 的蓝色格子写着 **97 / 90°**。查组合图图例可知，直接盖飞跃格印花 1 号，顺时针转 90°，底下留空。实际施工可以分两步，先铺路面，再对照印花图盖印花。三张图各自编号。
+
+**[完整组合图与图例](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/combined.png)**　·　[第一步 · 铺路面](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/ground.png)　·　[第二步 · 盖印花](https://raw.githubusercontent.com/yaugustin868/PetitPixel/main/docs/showcase/portrait/prints.png)
+
+## 海湾小屋 · 两种铺法
 
 | 40 × 32 原图 | 草坪 · 搭配印花 | 雪地 · 合并近色 |
 | :---: | :---: | :---: |
