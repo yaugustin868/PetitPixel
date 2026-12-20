@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谷地绘铺 · 星布谷地像素画生成器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 36" width="42" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#215a50"/><path fill="#ffd479" d="M9 7h6v3h3v6h-3v3H9v-3H6v-6h3z"/><path fill="#a8d6ae" d="M4 25h4v-4h5v-3h4v-4h4v-4h4v4h3v4h4v8h-4v4H8v-2H4z"/><path fill="#fffbe9" d="M14 30v-4h5v-3h4v-3h-5v-3h8v3h3v4h-4v3h-3v3z"/></svg>
+<div>谷地绘铺<small>星布谷地像素画生成器</small></div></div>
+<nav><input id="projectFile" type="file" accept=".ppix" hidden><button id="openProject" title="打开项目  Ctrl+O"><i data-i="open"></i>打开项目</button><button id="saveProject" title="另存项目，包含原图和设置  Ctrl+S"><i data-i="save"></i>保存项目</button><span class="divider"></span><button id="calibrate"><i data-i="pipette"></i>截图校色</button><button id="library"><i data-i="layers"></i>材料库</button><button class="dark" id="export" title="导出图纸  Ctrl+E"><i data-i="down"></i>导出图纸</button></nav></header>
+<main>
+<aside class="panel controls">
+<div class="line"><h2><i data-i="image"></i>原图</h2></div>
+<input hidden type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/bmp">
+<button id="drop"><canvas id="thumb" width="256" height="138"></canvas><span><i data-i="image"></i>导入图片</span><small>点击、拖入或粘贴图片</small></button>
+<div class="line"><span id="filename">示例 · 海湾小屋</span><button class="link" id="restoreImage" title="还原方向和颜色" disabled>还原图片</button><button class="link" id="demo">示例</button></div>
+<div class="editTools" role="group" aria-label="图片工具">
+  <button id="flipX" aria-label="左右翻转" title="左右翻转"><i data-i="flipX"></i><span>左右翻<span>转</span></span></button>
+  <button id="flipY" aria-label="上下翻转" title="上下翻转"><i data-i="flipY"></i><span>上下翻<span>转</span></span></button>
+  <button id="turn" aria-label="右转 90°" title="顺时针旋转 90°，同时交换画布宽高"><i data-i="turn"></i><span>右转<span> 90°</span></span></button>
+  <button id="adjust" title="推荐调色、手动调色和反色"><i data-i="tone"></i>调色</button>
+</div>
+<div id="settingTabs" class="tabs" role="group" aria-label="设置分类"><button aria-pressed="true" aria-controls="basic">画布与配色</button><button aria-pressed="false" aria-controls="advanced">材料与印花</button></div>
+<div class="settingsBody"><section id="basic">
+<div class="line"><b>画布尺寸</b><small>1 – 128 格</small></div>
+<div class="sizes"><label>宽<input id="cols" type="number" min="1" max="128" value="40"></label>×<label>高<input id="rows" type="number" min="1" max="128" value="32"></label></div>
+<select id="fit" aria-label="图片适配方式"><option>等比完整显示</option><option>居中裁剪铺满</option><option>拉伸铺满</option></select>
+<div class="mergeBox">
+<div class="line"><label for="algorithm"><b>选材算法</b></label><button class="link" id="compare" disabled>算法对比</button></div>
+<select id="algorithm" aria-describedby="algorithmTip"></select>
+<small id="algorithmTip"></small>
+<div id="inkModes" role="radiogroup" aria-label="印花模式" aria-describedby="inkTip">
+<label><input type="radio" name="inkMode" value="all" checked><span>搭配印花</span></label>
+<label><input type="radio" name="inkMode" value="jump"><span>无印花</span></label>
+<label><input type="radio" name="inkMode" value="roads" id="roadsOnly"><span>纯路面</span></label>
+</div>
+<small id="inkTip"></small>
+<div class="line"><label for="quiet"><b>抑制杂纹</b></label><output for="quiet" id="quietValue">85%</output></div>
+<input type="range" id="quiet" min="0" max="100" step="1" value="85" title="按材质预览中的纹理重新选材，减少白点和强反差图案。0% 使用旧版均色匹配">
+<div class="line"><label for="merge"><b>合并相近色</b></label><output for="merge" id="strength">0%</output></div>
+<input type="range" id="merge" min="0" max="100" step="1" value="0" aria-describedby="mergeCount">
+<div class="line"><small id="mergeCount" aria-live="polite"></small><button id="unmerge" class="link" disabled>还原</button></div>
+<div id="flatBox">
+<label class="line" title="为连续的平坦区域统一选用低纹理路面，保留渐变和细节"><b>纯色区整铺</b><input type="checkbox" role="switch" id="flatFill"></label>
+<div id="flatSettings" hidden>
+<div class="line"><label for="flatStrength">识别宽容度</label><output for="flatStrength" id="flatValue">50%</output></div>
+<input type="range" id="flatStrength" min="0" max="100" value="50" step="5" aria-describedby="flatExplanation">
+<small id="flatExplanation">调低保留渐变，调高容许更多细微色差。</small>
+<div class="line"><small id="flatStats" aria-live="polite"></small><button class="link" id="flatPreview" aria-pressed="false">查看范围</button></div>
+</div></div>
+</div>
+</section><section id="advanced" hidden>
+<div class="line"><b>可用路面</b><button class="link" id="choose"></button></div>
+<div id="swatches"></div>
+<label class="line" title="按原图细节选择顺时针 0°、90°、180° 或 270°"><b id="turnLabel">自动旋转印花</b><input type="checkbox" role="switch" id="autoTurn" checked></label>
+<select id="angleMode" aria-label="旋转策略">
+<option value="angle">只调朝向 · 保留原材料</option>
+<option value="balanced" selected>兼顾用量 · 加强明显轮廓</option>
+<option value="detail">细节优先 · 允许更多印花</option>
+</select>
+<div class="line"><small id="turnCount"></small><button class="link" id="compareTurns" disabled>旋转对比</button></div>
+<div id="inkSettings"><div class="line"><b>印花用量</b><output id="penaltyValue"></output></div><div class="line"><small>优先还原</small><small>减少印花</small></div><input type="range" id="penalty" min="0" max="10" value="2" aria-label="减少印花"></div>
+</section></div><button class="primary" id="generate"><i data-i="spark"></i>生成摆放图</button>
+</aside>
+<section class="panel board">
+<div class="bar"><div id="modes" class="tabs"><button>均色预览</button><button>铺路面</button><button>盖印花</button><button class="on">材质预览</button></div><div class="canvasTools"><button id="focusBoard" aria-pressed="false" title="收起两侧面板  F" aria-label="专注预览"><i data-i="focus"></i></button><button id="grid" title="切换网格" aria-label="切换网格" aria-pressed="false"><i data-i="grid"></i></button></div></div>
+<div id="surfaceBar">
+  <div role="group" aria-label="地表季节" id="seasons">
+    <button id="grass" aria-pressed="true"><span></span>草坪</button>
+    <button id="snow" aria-pressed="false"><span></span>雪地</button>
+  </div>
+  <label for="gap">缝宽</label><input type="range" id="gap" min="0" max="24" step="2" value="14" title="异种路面之间的总缝宽占一格的比例。调至 0% 隐藏缝隙">
+  <output id="gapValue" for="gap">14%</output>
+  <button id="hideGap" class="link" aria-pressed="false">无缝对照</button>
+</div>
+<div id="stage"><div id="sheet"><canvas id="map" aria-label="摆放图，点击格子可查看材料"></canvas></div></div>
+<div class="bar status"><span id="size"></span><button class="link" id="toggleList">摆放清单</button><div><button id="minus" aria-label="缩小">−</button><button id="zoom" title="适应窗口">100%</button><button id="plus" aria-label="放大">+</button></div></div>
+<div class="line" id="seamOptions"><label><input id="lessSeams" type="checkbox">减少接缝</label><span id="seamStats"></span></div>
+<div id="detail"></div>
+<div class="walk"><div class="line"><b>逐行摆放</b><div><button id="prev" aria-label="上一行">‹</button><span>第 <input id="row" type="number" min="1" value="1" aria-label="当前行"> 行</span><button id="next" aria-label="下一行">›</button></div></div><div id="runs"></div></div>
+</section>
+<aside class="panel list"><div class="line"><h2><i data-i="list"></i>摆放清单</h2><button id="all" class="link">显示全部</button><button id="closeList" class="link">关闭</button></div>
+<div id="counts"></div>
+<input id="find" type="search" aria-label="筛选摆放清单" placeholder="搜索编号、路面或印花">
+<div class="line legendHead"><span id="legendTitle">编号 · 路面 / 印花</span><span>格数</span></div>
+<div id="legend"></div><small class="hint" id="hint">点击材料，定位画面中的对应格子</small>
+</aside></main>
+<footer><span id="note"></span><span class="keys">Ctrl + 滚轮 缩放　·　F 专注预览</span><button class="link" id="help">使用说明  F1</button></footer>
+<dialog id="editor" aria-labelledby="editTitle">
+<div class="line"><h2 id="editTitle"><i data-i="tone"></i>图片调色</h2><button class="link" id="resetTone">重置调色</button></div>
+<div class="editLayout">
+<div class="editPreview"><canvas id="editCanvas" aria-label="调色预览"></canvas></div>
+<div class="editFields">
+<label class="line"><b>颜色反相</b><input type="checkbox" role="switch" id="invert"></label>
+<div class="line"><label for="brightness">亮度</label><output for="brightness" id="brightnessOut"></output></div>
+<input type="range" min="-100" max="100" value="0" id="brightness">
+<div class="line"><label for="contrast">对比度</label><output for="contrast" id="contrastOut"></output></div>
+<input type="range" min="-100" max="100" value="0" id="contrast">
+<div class="line"><label for="saturation">饱和度</label><output for="saturation" id="saturationOut"></output></div>
+<input type="range" min="-100" max="100" value="0" id="saturation">
+<div class="line"><label for="hue">色相</label><output for="hue" id="hueOut"></output></div>
+<input type="range" min="-45" max="45" value="0" id="hue">
+<div class="toneAssist">
+<div class="line"><label for="toneRange">允许偏色</label><select id="toneRange"><option>轻微</option><option selected>适中</option><option>较大</option></select></div>
+<button id="recommend"><i data-i="spark"></i>推荐调色</button>
+<small>按当前材料试铺，保留反相和方向。</small>
+</div>
+</div></div>
+<div class="end"><button data-close>取消</button><button class="primary" id="applyTone">应用调色</button></div>
+</dialog>
+<dialog id="toneChoices" aria-labelledby="toneTitle">
+<div class="line"><h2 id="toneTitle"><i data-i="spark"></i>推荐调色</h2><button class="link" data-close>返回调色</button></div>
+<div class="line toneDetails"><p id="toneContext"></p>
+<div id="toneViews" hidden><button id="viewMaterials" aria-pressed="true">材质试铺</button><button id="viewSources" aria-pressed="false">调色原图</button></div></div>
+<div id="toneCards"></div>
+<div id="toneProgress"><progress id="toneMeter" aria-label="试铺进度"></progress></div>
+<p id="toneMessage" role="status"></p>
+<div class="end"><button id="fineTune" disabled>继续微调</button><button class="primary" id="useTone" disabled>应用到摆放图</button></div>
+</dialog>
+<dialog id="comparison" aria-labelledby="compareTitle">
+<div class="line"><h2 id="compareTitle">对比选材算法</h2><button id="saveComparison" class="link" disabled>导出对比图</button><button data-close>关闭</button></div>
+<p id="compareNote"></p><div id="variants"></div>
+</dialog>
+<dialog id="lib"><div class="line"><h2>材料库</h2><button data-close>关闭</button></div>
+<p>只勾选已经解锁、愿意用的材料。飞跃格 1～6 号完全覆盖地面，可直接盖在草地上。取消全部路面后，只使用已勾选的飞跃格。</p><div id="picks"></div>
+<div class="end"><button class="primary" id="saveLib">应用并重新生成</button></div></dialog>
+<dialog id="color"><div class="line"><h2>用游戏截图校色</h2><button data-close>关闭</button></div>
+<p>在俯视截图上框选完整一格，包含边框，避开高亮和人物。选好路面、印花和相邻方向，保存后会记录均色与这一格的实拍纹理。</p>
+<div class="calLayout"><div class="cropPane"><div class="line"><input type="file" id="capture" accept="image/png,image/jpeg,image/webp"><select id="mag" aria-label="截图放大倍数"><option value="1">适应宽度</option><option value="2">放大 2 倍</option><option value="4">放大 4 倍</option><option value="8">放大 8 倍</option></select></div><div class="crop"><canvas id="screen" hidden></canvas><span id="tip">选择截图或按 Ctrl + V 粘贴</span></div></div>
+<div class="fields"><label>印花<select id="stamp"></select></label><label>印花角度（顺时针）<select id="stampTurn"><option>0°</option><option>90°</option><option>180°</option><option>270°</option></select></label><label>路面<select id="base"></select></label><label>同种路面相邻方向<select id="form"></select></label><div id="sample"></div><button class="primary" id="saveColor" disabled>保存这一格</button><button id="forget">清除此条校色</button></div></div>
+<div class="line backups"><small id="saved"></small><div><button id="backup">备份校色</button><button id="restore">合并备份</button><input id="backupFile" type="file" accept=".json" hidden></div></div></dialog>
+<dialog id="out"><div class="line"><h2>导出摆放图</h2><button data-close>关闭</button></div><p>组合图和印花图按方向分别编号。角度从默认方向顺时针计算。CSV 逐格列出路面、印花、角度和连铺状态。</p>
+<div class="options"><button id="png" class="primary">组合图 PNG</button><button id="ground">路面图 PNG</button><button id="overlay">印花图 PNG</button><button id="csv">逐格 CSV</button><button id="texturePNG">材质预览 PNG</button></div></dialog>
+<dialog id="guide"><div class="line"><h2>如何照着图纸铺</h2><button data-close>关闭</button></div>
+<p>Ctrl + I 导入图片，Ctrl + O 打开项目，Ctrl + S 另存项目，Ctrl + E 导出图纸。按住 Ctrl 滚动鼠标缩放，方向键可逐格查看。按 F 键可以收起两侧面板。</p>
+<p>项目文件（.ppix）包含原图、调色、画布、材料选择和选材设置，打开后按本机校色重新生成。分享前请确认图片可以公开。校色可在「截图校色」中单独备份。</p>
+<p>① 导入图片，输入宽和高，选择材料。透明度低于一半的格子留空。等比模式可能产生空边。</p>
+<p>图片下方可左右翻转、上下翻转或顺时针旋转。点「调色」可以反相或调整亮度、对比度、饱和度和色相。「还原图片」撤销方向与调色调整，保留当前算法和材料设置。换图后自动清除图片调整。</p>
+<p>「推荐调色」以原图为起点，保留当前反相和方向，按允许偏色范围搜索。先根据可用材料筛选，再按当前选材、合并、印花方向和减少接缝设置试铺，结合季节和缝宽比较色彩、轮廓与杂纹。「当前调色」显示面板里的手动参数，方便对照。点选材质图后可继续微调或直接应用。推荐仅供参考，不会自动覆盖当前方案。</p>
+<p>「选材算法」默认使用轮廓平衡。点「对比全部」可以用当前图片、尺寸、可用材料和合并强度比较 5 张材质图。点选其中一张应用，关闭窗口保留当前方案。</p>
+<p>所有选材算法都可切换印花模式。「搭配印花」允许使用材料库中勾选的印花。「无印花」只用路面和已勾选的飞跃格，按整块双色地板选材，不受「减少印花」影响，默认比较四个方向。飞跃格在游戏中仍按「盖印花」图纸直接摆放，底下无需铺路。「纯路面」连飞跃格也不用。</p>
+<p>「自动旋转印花」按每格内的 4 × 4 处颜色变化匹配方向。0° 为默认朝向，90°、180°、270° 分别顺时针转一、二、三次。经典均色保留选材，只优化方向。关闭开关可全部按 0° 摆放。</p>
+<p>「只调朝向」保持原用料。「兼顾用量」在轮廓明显改善时换材料。「细节优先」允许更多材料和印花来表现斜边与纹理。旋转仅使用材料库中已勾选的印花。</p>
+<p>同款印花的不同角度在清单里分开编号，合并相近色时仍算同一种材料组合。飞跃格直接旋转整格，普通印花只转图案。普通印花实拍按角度保存，旧样本按 0° 使用。</p>
+<p>「抑制杂纹」默认 85%。调高可减少白点和箭头，画面偏灰时可调低。调到 0% 切回经典均色，调高则恢复上一个材质算法。经典均色也能查看实际选用的材质。某些颜色只能用花纹明显的路面拼出。</p>
+<p>拖动「合并相近色」减少渐变。建议先试 30%～50%，五官或轮廓变淡时往回调。数值代表合并强度，下方显示路面和印花的组合数。连铺边框仍会产生明暗差异。点击「还原」回到 0%。</p>
+<p>「纯色区整铺」从调色后的图片识别连续平坦区，每片优先统一使用一种低纹理路面，尽量避开印花。它用色彩变化判断渐变和细节，无法直接识别头发等物体。可先把「合并相近色」设为 0%，打开「查看范围」检查亮起的区域。发丝或阴影被覆盖就调低识别宽容度，脸颊仍有零散小格就调高。仅启用飞跃格时不整铺。整铺会重新选材，可能改变用量。</p>
+<p>② 先按「铺路面」的编号铺底，再切到「盖印花」。每层单独编号。左上角为第 1 行第 1 列，每行从左往右数。点击图中任一格查看详情，点击清单可只看某种材料。</p>
+<p>③「均色预览」看远观色块。「材质预览」放大后可看印花和连铺边框，优先使用方向匹配的实拍格，其他部分用示意纹理补齐。未模拟游戏光照、随机纹样和斜切修边，画布外按不连接计算。</p>
+<p>材质预览可选草坪或雪地。缝宽按一格的百分比估算，普通路面在未连接边缘各留半道缝。相同路面连铺时不留缝，飞跃格铺满本格。季节和缝宽只改变预览及材质图，不改变摆放。实拍样本建议裁掉外围草地。</p>
+<p>「减少接缝」会改动摆放图，尽量把颜色接近的路面连成片，保留印花和角度。取消勾选即可恢复。接缝数只统计画内两格之间露出地表的边，不包含留空和画布外沿。</p>
+<p>④ 飞跃格 1～6 号全覆盖，不铺底板，直接盖印花。施工前请清空原有路面，避免影响邻格边框。其他印花保留底色。</p>
+<p>⑤ 校色时选同款路面所在的方向。例如上方和右方连着同款路面，就选「转角 · 上右」。相同形状共享均色，各方向分别保存纹理。飞跃格只需每款采一次。备份包含选中格的缩略图，原截图不会写入备份。</p>
+<p>本地处理图片，不上传。非官方工具。资料参考 <a target="_blank" rel="noopener" href="https://www.taptap.cn/moment/880180727843389541">饿饿饿鹅鹅鹅的公测图鉴</a> 和 <a target="_blank" rel="noopener" href="https://xbgd.pid.im/ground-designs/">星布谷星笺</a>。</p></dialog>
+<div id="toast" role="status"></div>
+<script src="engine.js"></script>
+<script src="texture.js"></script>
+<script src="editing.js"></script>
+<script src="project.js"></script>
+<script src="example.js"></script>
+<script src="ui.js"></script>
+<script src="compare.js"></script>
+<script src="board.js"></script>
+<script src="library.js"></script>
+<script src="exports.js"></script>
+<script src="workspace.js"></script>
+</body></html>
